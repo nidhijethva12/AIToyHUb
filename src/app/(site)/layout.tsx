@@ -4,7 +4,7 @@ import { Footer } from "@/components/chrome";
 import { Header } from "@/components/client/Header";
 import { SiteEffects } from "@/components/client/widgets";
 import { JsonLd } from "@/components/ui";
-import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import { SITE_NAME, SITE_URL, overallScore } from "@/lib/constants";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { LAYOUT_QUERY } from "@/sanity/lib/queries";
 import type { SearchIndex, Settings } from "@/sanity/types";
@@ -23,7 +23,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <main id="main" tabIndex={-1}>
         {children}
       </main>
-      <Footer settings={settings} />
+      <Footer settings={settings} reviews={[...search.reviews].sort((a, b) => overallScore(b.scores) - overallScore(a.scores))} />
       <SiteEffects />
       <JsonLd
         data={{

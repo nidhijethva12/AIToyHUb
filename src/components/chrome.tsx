@@ -9,58 +9,85 @@ import { Logo } from "./client/Header";
 import { NewsletterForm } from "./client/widgets";
 import { Avatar } from "./ui";
 
-export function Footer({ settings }: { settings: Settings }) {
-  const s = settings?.social ?? {};
-  const socials = [["X", s.x], ["Instagram", s.instagram], ["YouTube", s.youtube], ["Facebook", s.facebook]].filter(([, u]) => u) as [string, string][];
+const SOCIAL_ICONS: Record<string, React.ReactNode> = {
+  x: <path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" fill="currentColor" />,
+  instagram: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
+    </>
+  ),
+  youtube: (
+    <>
+      <rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M10 9l5 3-5 3z" fill="currentColor" />
+    </>
+  ),
+  facebook: <path d="M14 8.5V7c0-.8.5-1 1-1h2.5V2.5H14c-3 0-4 2-4 4.5v1.5H7.5V12H10v9.5h4V12h3l.5-3.5z" fill="currentColor" />,
+};
+const SOCIAL_NAMES: Record<string, string> = { x: "X", instagram: "Instagram", youtube: "YouTube", facebook: "Facebook" };
+
+export function Footer({ settings, reviews }: { settings: Settings; reviews: { title: string; slug: string }[] }) {
+  const socials = Object.entries(settings?.social ?? {}).filter(([k, u]) => u && SOCIAL_ICONS[k]) as [string, string][];
+  const col = (title: string, links: [string, string][]) => (
+    <div className="ft-col">
+      <h3>{title}</h3>
+      <ul>
+        {links.map(([href, label]) => (
+          <li key={href}>
+            <Link href={href}>{label}</Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
   return (
     <footer className="ftr">
-      <div className="wrap">
-        <div className="cols">
-          <div>
-            <Logo />
-            <p>{settings?.description || "Independent reviews of AI toys, scored on safety, privacy, learning, age fit and value."}</p>
-            {socials.length > 0 && (
-              <p className="social">
-                {socials.map(([n, u]) => (
-                  <a key={n} href={u} rel="noopener me" target="_blank">
-                    {n}
-                  </a>
-                ))}
-              </p>
-            )}
-          </div>
-          <div>
-            <strong>Explore</strong>
-            <Link href="/reviews">Reviews</Link>
-            <Link href="/best">Best picks</Link>
-            <Link href="/compare">Compare toys</Link>
-            <Link href="/blog">All articles</Link>
-          </div>
-          <div>
-            <strong>Topics</strong>
-            <Link href="/category/safety">Safety Hub</Link>
-            <Link href="/category/guides">Buying guides</Link>
-            <Link href="/category/news">News</Link>
-          </div>
-          <div>
-            <strong>By age</strong>
-            {AGE_GROUPS.map((a) => (
-              <Link key={a.value} href={`/ages/${a.value}`}>
-                {a.title} ({a.range})
-              </Link>
+      <div className="wrap ft-top">
+        <div className="ft-brand">
+          <Logo />
+          <p>{settings?.description || "Independent, hands-on reviews of AI toys for kids, scored on safety, privacy, learning, age fit and value."}</p>
+          <ul className="ft-trust">
+            {["Bought at retail", "Tested at home for weeks", "Never sponsored"].map((t) => (
+              <li key={t}>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+                {t}
+              </li>
             ))}
-          </div>
-          <div>
-            <strong>Company</strong>
-            <Link href="/about">How we test</Link>
-            <Link href="/about#team">Our team</Link>
-            <Link href="/about#affiliate">Affiliate policy</Link>
-            <a href="/rss.xml">RSS feed</a>
-          </div>
+          </ul>
         </div>
-        <div className="fine">
-          <p>{settings?.disclosure || "Some links are affiliate links: if you buy through them we may earn a commission, at no cost to you. It never affects a score."}</p>
-          <span>© <Year /> {settings?.siteName || "AIToyHub"}</span>
+        <div className="ft-nl">
+          <h3>The weekly brief</h3>
+          <p>New reviews, safety alerts and the best picks of the week, every Friday. Free, one click to unsubscribe.</p>
+          <NewsletterForm id="nl-footer" dark />
+        </div>
+      </div>
+      <div className="wrap ft-cols">
+        {col("Popular reviews", [...reviews.slice(0, 4).map((r) => [`/reviews/${r.slug}`, r.title] as [string, string]), ["/reviews", "All reviews"]])}
+        {col("Explore", [["/best", "Best picks"], ["/compare", "Compare toys"], ["/blog", "All articles"], ["/category/safety", "Safety Hub"], ["/category/guides", "Buying guides"], ["/category/news", "News"]])}
+        {col("Toys by age", AGE_GROUPS.map((a) => [`/ages/${a.value}`, `${a.title} (${a.range})`] as [string, string]))}
+        {col("About", [["/about", "How we test"], ["/about#team", "Our team"], ["/about#affiliate", "Affiliate policy"], ["/rss.xml", "RSS feed"]])}
+      </div>
+      <div className="wrap ft-bottom">
+        <p>{settings?.disclosure || "Some links are affiliate links: if you buy through them we may earn a commission, at no cost to you. It never affects a score."}</p>
+        <div className="ft-meta">
+          <span>
+            © <Year /> {settings?.siteName || "AIToyHub"}. All rights reserved.
+          </span>
+          {socials.length > 0 && (
+            <span className="ft-social">
+              {socials.map(([k, u]) => (
+                <a key={k} href={u} rel="noopener me" target="_blank" aria-label={SOCIAL_NAMES[k]}>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+                    {SOCIAL_ICONS[k]}
+                  </svg>
+                </a>
+              ))}
+            </span>
+          )}
         </div>
       </div>
     </footer>
