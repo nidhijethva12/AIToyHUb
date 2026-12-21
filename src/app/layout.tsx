@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 
-import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import { ALLOW_INDEXING, SITE_NAME, SITE_URL } from "@/lib/constants";
 
 // Root layout, shared by the website and the admin panel at /studio.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   description: "Independent, hands-on reviews of AI toys for kids, scored on safety, privacy, learning, age fit and value.",
   applicationName: SITE_NAME,
   alternates: { types: { "application/rss+xml": `${SITE_URL}/rss.xml` } },
+  // Before launch every page carries noindex; see ALLOW_INDEXING.
+  ...(ALLOW_INDEXING ? {} : { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };

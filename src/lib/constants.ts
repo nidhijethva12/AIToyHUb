@@ -2,6 +2,10 @@
 
 export const SITE_NAME = "AIToyHub";
 
+// Search engines are blocked unless this is "true". Keeps preview and demo
+// deployments (sample content, *.vercel.app) out of Google until launch.
+export const ALLOW_INDEXING = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
 // Age groups a review or post can belong to. The value is stored in Sanity;

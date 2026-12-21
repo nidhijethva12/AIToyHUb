@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { urlFor } from "@/sanity/lib/image";
 import type { AuthorRef, Faq, SanityImage, Seo } from "@/sanity/types";
 
-import { SITE_NAME, SITE_URL } from "./constants";
+import { ALLOW_INDEXING, SITE_NAME, SITE_URL } from "./constants";
 
 export const abs = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path}`);
 
@@ -35,7 +35,7 @@ export function pageMeta(m: MetaInput): Metadata {
     title: { absolute: title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}` },
     description,
     alternates: { canonical },
-    robots: m.seo?.noIndex ? { index: false, follow: true } : undefined,
+    robots: !ALLOW_INDEXING ? { index: false, follow: false } : m.seo?.noIndex ? { index: false, follow: true } : undefined,
     openGraph: {
       title,
       description,
