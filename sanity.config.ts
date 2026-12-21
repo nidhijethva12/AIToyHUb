@@ -3,16 +3,20 @@
 // Configuration for Sanity Studio, the admin panel served at /studio.
 
 import { visionTool } from "@sanity/vision";
+import { createElement } from "react";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 
 import { apiVersion, dataset, projectId } from "./src/sanity/env";
 import { schemaTypes, singletonTypes } from "./src/sanity/schemaTypes";
 import { structure } from "./src/sanity/structure";
+import { LogoMark } from "./src/components/client/Header";
 
 export default defineConfig({
   name: "default",
   title: "AIToyHub admin",
+  // The site's robot mark, shown on the login screen and in the top bar.
+  icon: () => createElement(LogoMark, { size: 28 }),
   basePath: "/studio",
   projectId,
   dataset,

@@ -28,18 +28,31 @@ const svg = (d: React.ReactNode, s = 18) => (
 );
 const SEARCH = svg(<><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></>, 17);
 
+export function LogoMark({ size = 36 }: { size?: number }) {
+  return (
+    <svg className="mark" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="11" fill="var(--accent, #d6251c)" />
+      <path d="M20 7.5v4" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="20" cy="7" r="2.4" fill="#ffd23f" />
+      <rect x="6.5" y="18" width="3" height="8" rx="1.5" fill="#fff" />
+      <rect x="30.5" y="18" width="3" height="8" rx="1.5" fill="#fff" />
+      <rect x="9" y="12" width="22" height="20" rx="7" fill="#fff" />
+      <circle cx="15.5" cy="20.5" r="2.6" fill="var(--ink, #111)" />
+      <circle cx="24.5" cy="20.5" r="2.6" fill="var(--ink, #111)" />
+      <circle cx="16.3" cy="19.7" r=".8" fill="#fff" />
+      <circle cx="25.3" cy="19.7" r=".8" fill="#fff" />
+      <path d="M16.5 26.2q3.5 2.6 7 0" fill="none" stroke="var(--accent, #d6251c)" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function Logo() {
   return (
     <Link className="logo" href="/" aria-label="AIToyHub home">
-      <i>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="4" y="7" width="16" height="12" rx="4" style={{ fill: "var(--logo,#eef651)" }} />
-          <circle cx="9.5" cy="13" r="1.6" style={{ fill: "var(--ink)" }} />
-          <circle cx="14.5" cy="13" r="1.6" style={{ fill: "var(--ink)" }} />
-          <path d="M12 7V4" strokeWidth="2" strokeLinecap="round" style={{ stroke: "var(--logo,#eef651)" }} />
-        </svg>
-      </i>
-      AIToyHub
+      <LogoMark />
+      <span className="word">
+        AIToy<b>Hub</b>
+      </span>
     </Link>
   );
 }
