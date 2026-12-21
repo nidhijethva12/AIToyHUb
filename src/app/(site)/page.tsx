@@ -160,7 +160,7 @@ export default async function HomePage() {
         <section className="nsec">
           <div className="wrap">
             <SectionHead title="Latest reviews" href="/reviews" label="All reviews" />
-            <div className="g4n">
+            <div className="g4n rail-m">
               {d.reviews.slice(0, 8).map((r) => (
                 <ReviewCard key={r._id} r={r} />
               ))}
@@ -222,7 +222,7 @@ export default async function HomePage() {
         <section className="nsec">
           <div className="wrap">
             <SectionHead title="Best AI toys 2026" href="/best" label="All buying guides" />
-            <div className="bst">
+            <div className="bst rail-m">
               {d.bests.map((b) => (
                 <BestTile key={b._id} b={b} />
               ))}
@@ -235,7 +235,7 @@ export default async function HomePage() {
         <section className="nsec band">
           <div className="wrap">
             <SectionHead title="Head to head" href="/compare" label="Compare any two" />
-            <div className="vsn">
+            <div className="vsn rail-m">
               {d.versus.map((v) => (
                 <VsTile key={v._id} v={v} />
               ))}

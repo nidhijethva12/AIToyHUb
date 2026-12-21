@@ -536,3 +536,86 @@ a.btn{text-decoration:none}
 .logo .mark{flex:none;display:block;transition:transform .35s var(--ease)}.logo:hover .mark{transform:rotate(-8deg) scale(1.05)}
 .logo .word b{color:var(--accent);font-weight:800}
 .ftr .logo{color:#fff}.ftr .logo .word b{color:#ff5a4f}
+
+/* ======== Phone and tablet layout ======== */
+.progress{display:block}
+.ov .ovi{position:absolute;inset:0}
+.lab{font-size:12px}
+.nh a{min-height:44px;padding-block:10px}
+
+@media (max-width:700px){
+  /* one-line announcement bar */
+  .top{font-size:12px}.top .wrap{padding-block:7px}
+  .top span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  /* breadcrumbs: keep the current page on one line */
+  .crumbs{flex-wrap:nowrap;min-width:0}
+  .crumbs a,.crumbs span[aria-hidden]{flex:none}
+  .crumbs [aria-current]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* home: lead story stays big, the rest become compact rows */
+  .tops{gap:0;padding-top:16px}
+  .tops .ov.big{min-height:340px;border-radius:var(--radius);margin-bottom:6px}
+  .tops .ov:not(.big){display:flex;align-items:center;gap:14px;min-height:0;background:none;border-radius:0;overflow:visible;padding:14px 0;border-bottom:1px solid var(--line)}
+  .tops .ov:not(.big)::after{display:none}
+  .tops .ov:not(.big) .ovi{position:relative;inset:auto;flex:none;width:112px;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--band)}
+  .tops .ov:not(.big) .cap{position:static;padding:0;color:var(--ink);gap:5px}
+  .tops .ov:not(.big) .cap strong{font-size:16px;line-height:1.3}
+  .tops .ov:not(.big) .cap .m{color:var(--muted);opacity:1;font-size:12px}
+  .tops .ov:not(.big) .lab{background:none;color:var(--accent);padding:0}
+  .tops .ov:not(.big):hover .cap strong{text-decoration:none;color:var(--accent)}
+  .tops .latest{margin-block:18px 4px}
+  .tl li:nth-child(n+6){display:none}
+
+  /* home: swipeable rows instead of long stacks */
+  .rail-m{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:80%;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;margin-inline:calc(-1 * clamp(18px,4vw,40px));padding:2px clamp(18px,4vw,40px) 10px;scroll-padding-inline:clamp(18px,4vw,40px);scrollbar-width:none}
+  .rail-m::-webkit-scrollbar{display:none}
+  .rail-m>*{scroll-snap-align:start}
+  .rail-m.bst{grid-auto-columns:72%}
+  .rail-m .rc:hover,.rail-m .vsi:hover{transform:none}
+  .agen{grid-template-columns:1fr 1fr;gap:10px}
+  .agen a{flex-direction:column;align-items:flex-start;gap:4px;padding:14px}
+  .agen b{min-width:0;font-size:24px}
+  .meth div{padding:16px}
+  .nsec{padding-block:32px}
+
+  /* review cards: shorter photos */
+  .rc .p{aspect-ratio:16/10}
+
+  /* listing tools: full-width search and sort */
+  .tool-r{width:100%}.tool-r .field{flex:1 1 0;min-width:0}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * clamp(18px,4vw,40px));padding-inline:clamp(18px,4vw,40px);width:calc(100% + 2 * clamp(18px,4vw,40px))}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+
+  /* review verdict box */
+  .verdict{grid-template-columns:minmax(0,1fr);padding:18px}
+  .v-s{flex-wrap:wrap;gap:10px 14px}
+  .v-s .ring.xl{--s:88px;font-size:28px}
+  .qf .tagc{white-space:normal}
+  .v-f .btn{width:100%}
+  .bw{grid-template-columns:minmax(0,1fr)}
+
+  /* comparison */
+  .head .r{flex-direction:column;align-items:flex-start;gap:8px}
+  .head h3{font-size:15px;line-height:1.25}
+  .head .link{font-size:14px}
+  .d-row{grid-template-columns:minmax(0,1fr) 36px;grid-template-areas:"n n" "b s";row-gap:4px;column-gap:10px}
+  .d-row span{grid-area:n;font-size:14px}.d-row i{grid-area:b}.d-row b{grid-area:s}
+  .duel h3{flex-wrap:wrap}
+
+  /* best-picks list */
+  .ranked li{padding:16px}
+  .ranked .h{flex-wrap:wrap}
+  .ranked .cta .btn{flex:1 1 auto}
+
+  /* article */
+  .prose{font-size:17px}
+  .authbox{flex-direction:column}
+  .side{gap:14px}
+  .ftr .cols{grid-template-columns:1fr 1fr;gap:28px 20px}
+  .ftr .cols>div:first-child{grid-column:1/-1}
+}
+@media (max-width:700px){
+  .link{padding-top:12px}
+  .byline strong a,.team strong a,.authbox strong a{display:inline-block;padding-block:8px}
+}

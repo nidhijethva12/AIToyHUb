@@ -1,44 +1,24 @@
 "use client";
 
 // Small interactive pieces: page effects, newsletter form and photo gallery.
-import { usePathname } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 
 import type { SanityImage } from "@/sanity/types";
 
 import { Img } from "../Img";
 
-// Header shadow on scroll, back-to-top button, reading progress bar and the
-// "On this page" highlight. Mounted once in the site layout.
+// Header shadow on scroll and the back-to-top button. Mounted once in the
+// site layout. It only touches <body> classes, never page content, so it
+// can't disagree with React while a page is still loading.
 export function SiteEffects() {
-  const path = usePathname();
   useEffect(() => {
     const body = document.body;
-    const bar = document.querySelector<HTMLElement>(".progress");
-    const main = () => document.querySelector<HTMLElement>("[data-progress]");
-    const toc = () => Array.from(document.querySelectorAll<HTMLAnchorElement>(".toc a[href^='#']"));
-    body.classList.toggle("has-progress", !!main());
     let raf = 0;
     const update = () => {
       raf = 0;
-      const y = window.scrollY;
-      body.classList.toggle("scrolled", y > 8);
-      body.classList.toggle("far", y > 900);
-      const m = main();
-      if (m && bar) {
-        const r = m.getBoundingClientRect();
-        bar.style.transform = `scaleX(${Math.max(0, Math.min(1, -r.top / (r.height - innerHeight * 0.6)))})`;
-      }
-      const links = toc();
-      if (links.length) {
-        let cur = links[0];
-        for (const l of links) {
-          const t = document.getElementById(decodeURIComponent(l.hash.slice(1)));
-          if (t && t.getBoundingClientRect().top < 140) cur = l;
-        }
-        links.forEach((l) => l.classList.toggle("on", l === cur));
-      }
+      body.classList.toggle("scrolled", window.scrollY > 8);
+      body.classList.toggle("far", window.scrollY > 900);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -49,17 +29,70 @@ export function SiteEffects() {
       window.removeEventListener("scroll", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [path]);
+  }, []);
 
   return (
-    <>
-      <div className="progress" aria-hidden="true" />
-      <button className="totop" type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-        <svg className="ic" aria-hidden="true" width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 19V5M6 11l6-6 6 6" />
-        </svg>
-      </button>
-    </>
+    <button className="totop" type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+      <svg className="ic" aria-hidden="true" width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 19V5M6 11l6-6 6 6" />
+      </svg>
+    </button>
+  );
+}
+
+// Thin bar at the top of the screen showing how far through the article you are.
+// Place it inside the <article> it measures.
+export function ReadingProgress() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = ref.current;
+    const article = bar?.parentElement;
+    if (!bar || !article) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = article.getBoundingClientRect();
+      bar.style.transform = `scaleX(${Math.max(0, Math.min(1, -r.top / (r.height - innerHeight * 0.6)))})`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return <div ref={ref} className="progress" aria-hidden="true" />;
+}
+
+// "In this article" menu that highlights the section you are reading.
+export function Toc({ title, items }: { title: string; items: { id: string; text: string }[] }) {
+  const [active, setActive] = useState(items[0]?.id);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      let cur = items[0]?.id;
+      for (const it of items) {
+        const el = document.getElementById(it.id);
+        if (el && el.getBoundingClientRect().top < 140) cur = it.id;
+      }
+      setActive(cur);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [items]);
+  return (
+    <nav className="s-card toc" aria-label={title}>
+      <h4>{title}</h4>
+      {items.map((it) => (
+        <a key={it.id} href={`#${it.id}`} className={it.id === active ? "on" : undefined} aria-current={it.id === active ? "location" : undefined}>
+          {it.text}
+        </a>
+      ))}
+    </nav>
   );
 }
 

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Body } from "@/components/Body";
 import { ReviewCard } from "@/components/cards";
 import { AuthorBox, Byline, CtaBand } from "@/components/chrome";
-import { Gallery } from "@/components/client/widgets";
+import { Gallery, ReadingProgress, Toc } from "@/components/client/widgets";
 import { Crumbs, FaqList, Icon, JsonLd, ScoreRing, formatDate } from "@/components/ui";
 import { AGE_GROUPS, PILLARS, overallScore, scoreLabel } from "@/lib/constants";
 import { abs, breadcrumbLd, faqLd, ogImageUrl, pageMeta, personLd, publisherLd } from "@/lib/seo";
@@ -97,7 +97,8 @@ export default async function ReviewPage({ params }: PageProps<"/reviews/[slug]"
       </div>
       <div className="wrap">
         <div className="two-col">
-          <article className="main" data-progress="">
+          <article className="main">
+            <ReadingProgress />
             <section id="verdict" className="sticker verdict">
               <div className="v-s">
                 <ScoreRing score={s} size="xl" />
@@ -302,14 +303,7 @@ export default async function ReviewPage({ params }: PageProps<"/reviews/[slug]"
               ) : null}
               <BuyButton url={r.buyUrl} block />
             </div>
-            <nav className="s-card toc" aria-label="On this page">
-              <h4>On this page</h4>
-              {toc.map(([id, t]) => (
-                <a key={id} href={`#${id}`}>
-                  {t}
-                </a>
-              ))}
-            </nav>
+            <Toc title="On this page" items={toc.map(([id, text]) => ({ id, text }))} />
           </aside>
         </div>
         {similar.length > 0 && (

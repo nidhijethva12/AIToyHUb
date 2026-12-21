@@ -102,7 +102,9 @@ export function FeedItem({ p }: { p: Post }) {
 export function OverlayCard({ p, big, priority }: { p: Post; big?: boolean; priority?: boolean }) {
   return (
     <Link className={`ov${big ? " big" : ""}`} href={postHref(p)}>
-      <Img image={p.mainImage} sizes={big ? "(max-width:700px) 100vw, 640px" : "(max-width:700px) 100vw, 320px"} priority={priority} />
+      <span className="ovi">
+        <Img image={p.mainImage} sizes={big ? "(max-width:700px) 100vw, 640px" : "(max-width:700px) 120px, 320px"} priority={priority} />
+      </span>
       <span className="cap">
         <span className="lab">{postLabel(p)}</span>
         <strong>{p.title}</strong>

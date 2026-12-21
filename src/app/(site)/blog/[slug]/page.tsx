@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Body, headingsOf } from "@/components/Body";
 import { PostCard, RelRow } from "@/components/cards";
 import { AuthorBox, Byline, CtaBand } from "@/components/chrome";
-import { NewsletterForm } from "@/components/client/widgets";
+import { NewsletterForm, ReadingProgress, Toc } from "@/components/client/widgets";
 import { Crumbs, FaqList, Icon, Img, JsonLd, formatDate } from "@/components/ui";
 import { overallScore } from "@/lib/constants";
 import { articleLd, breadcrumbLd, faqLd, pageMeta } from "@/lib/seo";
@@ -74,7 +74,8 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       </div>
       <div className="wrap">
         <div className="two-col">
-          <article className="main" data-progress="">
+          <article className="main">
+            <ReadingProgress />
             {p.mainImage?.asset && (
               <figure style={{ margin: 0 }}>
                 <div className="hero-img">
@@ -119,14 +120,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           </article>
           <aside className="side">
             {toc.length > 1 && (
-              <nav className="s-card toc" aria-label="In this article">
-                <h4>In this article</h4>
-                {toc.map((h) => (
-                  <a key={h.id} href={`#${h.id}`}>
-                    {h.text}
-                  </a>
-                ))}
-              </nav>
+              <Toc title="In this article" items={toc} />
             )}
             {topRated.length > 0 && (
               <div className="s-card">
