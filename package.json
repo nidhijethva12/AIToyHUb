@@ -1,0 +1,32 @@
+{
+  "name": "ai-toys-blog",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "seed:build": "node seed/build-seed.mjs",
+    "seed:import": "node seed/build-seed.mjs && sanity datasets import seed/seed.ndjson --dataset development --replace"
+  },
+  "dependencies": {
+    "@portabletext/react": "^8.0.2",
+    "@sanity/image-url": "^2.2.0",
+    "@sanity/vision": "^7.0.0",
+    "next": "16.5.1",
+    "next-sanity": "^13.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sanity": "^7.0.0",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "typescript": "^5"
+  }
+}
