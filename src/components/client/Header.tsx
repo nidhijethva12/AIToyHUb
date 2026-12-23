@@ -136,7 +136,7 @@ export function Header({ search }: { search: SearchIndex }) {
           <label className="sr" htmlFor="sq">
             Search reviews and articles
           </label>
-          <input ref={input} id="sq" type="search" placeholder="Search toys, ages or topics…" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input ref={input} id="sq" type="search" placeholder="Search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
           <button type="button" onClick={() => dlg.current?.close()}>
             Esc
           </button>
