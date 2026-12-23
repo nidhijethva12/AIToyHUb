@@ -75,7 +75,62 @@ export const mainImage = defineType({
         }),
     }),
     defineField({ name: "caption", title: "Caption", type: "string" }),
+    defineField({ name: "credit", title: "Credit", type: "string", description: "Who made the photo, for example “Maker press image” or the photographer’s name." }),
+    defineField({ name: "creditUrl", title: "Credit link", type: "url" }),
   ],
+});
+
+// An image inside the body text, with a placement and no forced crop.
+export const bodyImage = defineType({
+  name: "bodyImage",
+  title: "Image",
+  type: "image",
+  options: { hotspot: true },
+  fields: [
+    defineField({ name: "alt", title: "Alt text", type: "string", description: "Describe what the image shows.", validation: (r) => r.required() }),
+    defineField({ name: "caption", title: "Caption", type: "string", validation: (r) => r.required().warning("Add a caption.") }),
+    defineField({ name: "credit", title: "Credit", type: "string", validation: (r) => r.required().warning("Add who made the image.") }),
+    defineField({ name: "creditUrl", title: "Credit link", type: "url" }),
+    defineField({
+      name: "placement",
+      title: "Placement",
+      type: "string",
+      initialValue: "full",
+      options: {
+        list: [
+          { title: "Full: column width", value: "full" },
+          { title: "Side: floats right next to the text (full width on phones)", value: "side" },
+          { title: "Wide: wider than the text column", value: "wide" },
+        ],
+        layout: "radio",
+      },
+    }),
+  ],
+  preview: { select: { title: "caption", subtitle: "placement", media: "asset" } },
+});
+
+export const source = defineType({
+  name: "source",
+  title: "Source",
+  type: "object",
+  fields: [
+    defineField({ name: "title", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "url", title: "Link", type: "url" }),
+    defineField({ name: "publisher", type: "string", description: "For example FTC, the maker, or Consumer Reports." }),
+  ],
+  preview: { select: { title: "title", subtitle: "publisher" } },
+});
+
+export const imageCredit = defineType({
+  name: "imageCredit",
+  title: "Image credit",
+  type: "object",
+  fields: [
+    defineField({ name: "label", type: "string", description: "Which image, for example “Main image”.", validation: (r) => r.required() }),
+    defineField({ name: "creditText", title: "Credit", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "url", title: "Link", type: "url" }),
+  ],
+  preview: { select: { title: "label", subtitle: "creditText" } },
 });
 
 export const spec = defineType({
@@ -158,7 +213,7 @@ export const blockContent = defineType({
         ],
       },
     }),
-    defineArrayMember({ type: "mainImage" }),
+    defineArrayMember({ type: "bodyImage" }),
     defineArrayMember({ type: "tip" }),
     defineArrayMember({ type: "productBox" }),
     defineArrayMember({ type: "youtube" }),

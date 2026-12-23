@@ -19,7 +19,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const { settings, search } = await sanityFetch<{ settings: Settings; search: SearchIndex }>(LAYOUT_QUERY);
   return (
     <>
-      <Header settings={settings} search={search} />
+      <Header search={search} />
       <main id="main" tabIndex={-1}>
         {children}
       </main>

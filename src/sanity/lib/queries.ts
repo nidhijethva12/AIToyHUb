@@ -15,40 +15,34 @@ const POST_FIELDS = `_id, _type, title, "slug": slug.current, excerpt, label, ag
 export const POST_CARD = `${POST_FIELDS}, ${AUTHOR_REF}`;
 
 const REVIEW_FIELDS = `_id, _type, title, "slug": slug.current, brand, ageGroup, ageRange, toyType, price, verdict, bestFor,
-  scores, publishedAt, _updatedAt, featured, mainImage${IMG}`;
+  publishedAt, _updatedAt, featured, mainImage${IMG}`;
 export const REVIEW_CARD = `${REVIEW_FIELDS}, ${AUTHOR_REF}`;
 
 const VS_BASE = `_id, "slug": slug.current, verdict, publishedAt`;
 const VS_CARD = `${VS_BASE}, "a": reviewA->{${REVIEW_CARD}}, "b": reviewB->{${REVIEW_CARD}}`;
+const SOURCES = `sources[]{_key, title, url, publisher}, imageCredits[]{_key, label, creditText, url}`;
 const BEST_BASE = `_id, title, "slug": slug.current, description, publishedAt, mainImage${IMG}`;
 const BEST_CARD = `${BEST_BASE}, "picks": picks[]->{${REVIEW_CARD}}`;
 
 export const SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
-  siteName, tagline, description, announcement, announcementLink, disclosure, social, defaultOgImage${IMG}
+  siteName, tagline, description, disclosure, social, defaultOgImage${IMG}
 }`);
 
-// Small index for the header search and the trending ticker.
+// Small index for the header search.
 export const LAYOUT_QUERY = defineQuery(`{
-  "settings": *[_id == "siteSettings"][0]{siteName, tagline, description, announcement, announcementLink, disclosure, social},
+  "settings": *[_id == "siteSettings"][0]{siteName, tagline, description, disclosure, social},
   "search": {
     "posts": *[_type == "post" && ${LIVE}] | order(publishedAt desc)[0...200]{title, "slug": slug.current, label, "category": categories[0]->title, mainImage${IMG}},
-    "reviews": *[_type == "review" && ${LIVE}] | order(publishedAt desc){title, "slug": slug.current, toyType, ageRange, price, scores, mainImage${IMG}}
+    "reviews": *[_type == "review" && ${LIVE}] | order(publishedAt desc){title, "slug": slug.current, toyType, ageRange, price, mainImage${IMG}}
   }
 }`);
 
 export const HOME_QUERY = defineQuery(`{
   "posts": *[_type == "post" && ${LIVE}] | order(featured desc, publishedAt desc)[0...40]{${POST_CARD}},
   "latest": *[_type == "post" && ${LIVE}] | order(publishedAt desc)[0...40]{${POST_CARD}},
-  "reviews": *[_type == "review" && ${LIVE}] | order(publishedAt desc)[0...12]{${REVIEW_CARD}},
-  "bests": *[_type == "bestList" && ${LIVE}] | order(publishedAt desc)[0...6]{${BEST_CARD}},
-  "versus": *[_type == "comparison" && ${LIVE}] | order(publishedAt desc)[0...3]{${VS_CARD}},
-  "categories": *[_type == "category" && defined(slug.current)] | order(title asc){title, "slug": slug.current},
-  "ageCounts": {
-    "toddlers": count(*[_type == "review" && ageGroup == "toddlers" && ${LIVE}]),
-    "kids": count(*[_type == "review" && ageGroup == "kids" && ${LIVE}]),
-    "tweens": count(*[_type == "review" && ageGroup == "tweens" && ${LIVE}]),
-    "teens": count(*[_type == "review" && ageGroup == "teens" && ${LIVE}])
-  }
+  "reviews": *[_type == "review" && ${LIVE}] | order(publishedAt desc)[0...4]{${REVIEW_CARD}},
+  "bests": *[_type == "bestList" && ${LIVE}] | order(publishedAt desc)[0...6]{title, "slug": slug.current},
+  "versus": *[_type == "comparison" && ${LIVE}] | order(publishedAt desc)[0...6]{"slug": slug.current, "a": reviewA->title, "b": reviewB->title}
 }`);
 
 export const POSTS_PAGE_QUERY = defineQuery(`{
@@ -57,18 +51,18 @@ export const POSTS_PAGE_QUERY = defineQuery(`{
 }`);
 
 export const POST_QUERY = defineQuery(`*[_type == "post" && slug.current == $slug && ${LIVE_ANY}][0]{
-  ${POST_FIELDS}, takeaways, faqs, seo{..., ogImage${IMG}},
+  ${POST_FIELDS}, quickAnswer, takeaways, faqs, ${SOURCES}, seo{..., ogImage${IMG}},
   "categories": categories[]->{title, "slug": slug.current},
   author->{name, "slug": slug.current, role, bio, links, image${IMG}},
-  body[]{..., _type == "mainImage" => ${IMG}, _type == "productBox" => {..., review->{${REVIEW_CARD}, buyUrl}}},
+  body[]{..., _type in ["mainImage", "bodyImage"] => ${IMG}, _type == "productBox" => {..., review->{${REVIEW_CARD}, buyUrl}}},
   "related": *[_type == "post" && _id != ^._id && ${LIVE} && references(^.categories[]._ref)] | order(publishedAt desc)[0...3]{${POST_CARD}}
 }`);
 
 export const REVIEW_QUERY = defineQuery(`*[_type == "review" && slug.current == $slug && ${LIVE_ANY}][0]{
-  ${REVIEW_FIELDS}, buyUrl, skipIf, weeksTested, pros, cons, specs, usingAtHome, safetyPrivacy, learningValue, faqs,
+  ${REVIEW_FIELDS}, scores, buyUrl, skipIf, pros, cons, specs, usingAtHome, safetyPrivacy, learningValue, faqs, ${SOURCES},
   seo{..., ogImage${IMG}}, gallery[]${IMG},
   author->{name, "slug": slug.current, role, bio, links, image${IMG}},
-  body[]{..., _type == "mainImage" => ${IMG}},
+  body[]{..., _type in ["mainImage", "bodyImage"] => ${IMG}},
   "similar": *[_type == "review" && _id != ^._id && ageGroup == ^.ageGroup && ${LIVE}] | order(publishedAt desc)[0...3]{${REVIEW_CARD}},
   "others": *[_type == "review" && _id != ^._id && ageGroup != ^.ageGroup && ${LIVE}] | order(publishedAt desc)[0...3]{${REVIEW_CARD}},
   "versus": *[_type == "comparison" && ${LIVE} && ^._id in [reviewA._ref, reviewB._ref]][0]{"slug": slug.current, "a": reviewA->title, "b": reviewB->title}
@@ -92,14 +86,14 @@ export const AUTHORS_QUERY = defineQuery(`*[_type == "author" && defined(slug.cu
 export const BESTS_QUERY = defineQuery(`*[_type == "bestList" && ${LIVE}] | order(publishedAt desc){${BEST_CARD}}`);
 
 export const BEST_QUERY = defineQuery(`*[_type == "bestList" && slug.current == $slug && ${LIVE_ANY}][0]{
-  ${BEST_BASE}, _updatedAt, seo{..., ogImage${IMG}}, "picks": picks[]->{${REVIEW_CARD}, buyUrl}
+  ${BEST_BASE}, _updatedAt, seo{..., ogImage${IMG}}, ${SOURCES}, "picks": picks[]->{${REVIEW_CARD}, scores, buyUrl}
 }`);
 
 export const COMPARISONS_QUERY = defineQuery(`*[_type == "comparison" && ${LIVE}] | order(publishedAt desc){${VS_CARD}}`);
 
 export const COMPARISON_QUERY = defineQuery(`*[_type == "comparison" && slug.current == $slug && ${LIVE_ANY}][0]{
-  ${VS_BASE}, _updatedAt, seo{..., ogImage${IMG}},
-  "a": reviewA->{${REVIEW_CARD}, specs, buyUrl}, "b": reviewB->{${REVIEW_CARD}, specs, buyUrl}
+  ${VS_BASE}, _updatedAt, chooseA, chooseB, seo{..., ogImage${IMG}}, ${SOURCES},
+  "a": reviewA->{${REVIEW_CARD}, scores, specs, buyUrl}, "b": reviewB->{${REVIEW_CARD}, scores, specs, buyUrl}
 }`);
 
 export const AGE_QUERY = defineQuery(`{
@@ -116,7 +110,8 @@ export const SITEMAP_QUERY = defineQuery(`{
   "bests": *[_type == "bestList" && ${LIVE}]{"slug": slug.current, _updatedAt},
   "versus": *[_type == "comparison" && ${LIVE}]{"slug": slug.current, _updatedAt},
   "categories": *[_type == "category" && defined(slug.current)]{"slug": slug.current, _updatedAt},
-  "authors": *[_type == "author" && defined(slug.current)]{"slug": slug.current, _updatedAt}
+  "authors": *[_type == "author" && defined(slug.current)]{"slug": slug.current, _updatedAt},
+  "latest": *[_type in ["post", "review", "bestList", "comparison"] && ${LIVE}] | order(_updatedAt desc)[0]._updatedAt
 }`);
 
 export const RSS_QUERY = defineQuery(`*[_type in ["post", "review"] && ${LIVE}] | order(publishedAt desc)[0...30]{

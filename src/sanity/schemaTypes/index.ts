@@ -1,7 +1,7 @@
 import type { SchemaTypeDefinition } from "sanity";
 
 import { author, bestList, category, comparison, post, review, siteSettings } from "./documents";
-import { blockContent, faqItem, mainImage, productBox, seo, spec, tipBlock, youtube } from "./objects";
+import { blockContent, bodyImage, faqItem, imageCredit, mainImage, productBox, seo, source, spec, tipBlock, youtube } from "./objects";
 
 // Every content type the Studio knows about.
 export const schemaTypes: SchemaTypeDefinition[] = [
@@ -15,6 +15,9 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   seo,
   faqItem,
   mainImage,
+  bodyImage,
+  source,
+  imageCredit,
   spec,
   tipBlock,
   productBox,

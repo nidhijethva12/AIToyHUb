@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Links prefetch each route's shared App Shell (recommended for new projects).
   partialPrefetching: true,
+  async redirects() {
+    // The old "How we test" page is gone: AIToyHub does not test toys.
+    return [{ source: "/how-we-test", destination: "/about", permanent: true }];
+  },
   images: {
     // Images come from Sanity's CDN, which resizes them itself.
     remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],

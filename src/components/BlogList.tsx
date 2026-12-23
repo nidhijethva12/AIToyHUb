@@ -25,13 +25,12 @@ export async function BlogList({ page }: { page: number }) {
     <>
       <PageHead
         crumbs={page === 1 ? [["Home", "/"], ["Blog"]] : [["Home", "/"], ["Blog", "/blog"], [`Page ${page}`]]}
-        kicker={`${total} articles`}
         title={page === 1 ? "Latest articles" : `Latest articles, page ${page}`}
         description="News, safety advice and buying guides for parents choosing AI toys."
       />
       <div className="wrap page">
         {items.length ? (
-          <div className="g3">
+          <div className="grid">
             {items.map((p) => (
               <PostCard key={p._id} p={p} />
             ))}

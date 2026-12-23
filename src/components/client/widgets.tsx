@@ -1,12 +1,7 @@
 "use client";
 
-// Small interactive pieces: page effects, newsletter form and photo gallery.
-import { useEffect, useRef, useState, type FormEvent } from "react";
-
-
-import type { SanityImage } from "@/sanity/types";
-
-import { Img } from "../Img";
+// Small interactive pieces: page effects and the newsletter form.
+import { useEffect, useState, type FormEvent } from "react";
 
 // Header shadow on scroll and the back-to-top button. Mounted once in the
 // site layout. It only touches <body> classes, never page content, so it
@@ -40,62 +35,6 @@ export function SiteEffects() {
   );
 }
 
-// Thin bar at the top of the screen showing how far through the article you are.
-// Place it inside the <article> it measures.
-export function ReadingProgress() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const bar = ref.current;
-    const article = bar?.parentElement;
-    if (!bar || !article) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const r = article.getBoundingClientRect();
-      bar.style.transform = `scaleX(${Math.max(0, Math.min(1, -r.top / (r.height - innerHeight * 0.6)))})`;
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return <div ref={ref} className="progress" aria-hidden="true" />;
-}
-
-// "In this article" menu that highlights the section you are reading.
-export function Toc({ title, items }: { title: string; items: { id: string; text: string }[] }) {
-  const [active, setActive] = useState(items[0]?.id);
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      let cur = items[0]?.id;
-      for (const it of items) {
-        const el = document.getElementById(it.id);
-        if (el && el.getBoundingClientRect().top < 140) cur = it.id;
-      }
-      setActive(cur);
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [items]);
-  return (
-    <nav className="s-card toc" aria-label={title}>
-      <h4>{title}</h4>
-      {items.map((it) => (
-        <a key={it.id} href={`#${it.id}`} className={it.id === active ? "on" : undefined} aria-current={it.id === active ? "location" : undefined}>
-          {it.text}
-        </a>
-      ))}
-    </nav>
-  );
-}
-
 // Newsletter sign-up. Not connected to an email service yet: it validates the
 // address and shows a message. Wire `submit` to the chosen provider later.
 export function NewsletterForm({ id, dark }: { id: string; dark?: boolean }) {
@@ -126,27 +65,5 @@ export function NewsletterForm({ id, dark }: { id: string; dark?: boolean }) {
         {msg?.text}
       </span>
     </form>
-  );
-}
-
-export function Gallery({ images, title }: { images: SanityImage[]; title: string }) {
-  const list = images.filter((i) => i?.asset);
-  const [cur, setCur] = useState(0);
-  if (!list.length) return null;
-  return (
-    <div className="gallery">
-      <div className="g-main">
-        <Img image={list[cur]} alt={list[cur]?.alt || title} sizes="(max-width:1020px) 100vw, 760px" priority={cur === 0} />
-      </div>
-      {list.length > 1 && (
-        <div className="g-thumbs">
-          {list.map((img, i) => (
-            <button key={i} type="button" className={i === cur ? "on" : ""} aria-pressed={i === cur} aria-label={`Show photo ${i + 1}`} onClick={() => setCur(i)} style={{ position: "relative" }}>
-              <Img image={img!} alt="" sizes="88px" />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }

@@ -19,13 +19,14 @@ export const AGE_GROUPS = [
 
 export type AgeGroup = (typeof AGE_GROUPS)[number]["value"];
 
-// The five scoring pillars. Weights add up to 100 and decide the overall score.
+// The five research-score rows, in display order. Weights add up to 100 and
+// decide the overall number; they are not shown on the site.
 export const PILLARS = [
-  { key: "safety", name: "Safety & Build Quality", short: "Safety", weight: 30, how: "Drop tests, a small-parts check and battery safety." },
-  { key: "privacy", name: "Privacy & Data Protection", short: "Privacy", weight: 20, how: "Data collection audit, COPPA check, microphone and camera review." },
-  { key: "education", name: "Educational Value", short: "Learning", weight: 20, how: "Learning outcomes, curriculum fit and skill development." },
-  { key: "ageFit", name: "Age Appropriateness", short: "Age fit", weight: 15, how: "Content filtering, complexity and attention span." },
-  { key: "value", name: "Value for Money", short: "Value", weight: 15, how: "Price against features, durability and subscription costs." },
+  { key: "privacy", label: "Privacy and data", weight: 20 },
+  { key: "safety", label: "Safety and build", weight: 30 },
+  { key: "education", label: "Learning value", weight: 20 },
+  { key: "ageFit", label: "Age fit", weight: 15 },
+  { key: "value", label: "Value for money", weight: 15 },
 ] as const;
 
 export type PillarKey = (typeof PILLARS)[number]["key"];
@@ -38,10 +39,9 @@ export function overallScore(scores: Scores | null | undefined): number {
   return Math.round(total / 10) / 10;
 }
 
-export function scoreLabel(score: number): string {
-  if (score >= 9) return "Outstanding";
-  if (score >= 8.5) return "Excellent";
-  if (score >= 8) return "Very good";
-  if (score >= 7) return "Good";
-  return "Fair";
-}
+// Site-wide copy. AIToyHub does not buy or test toys: reviews are research-based.
+export const BRAND_LINE = "Independent, research-based reviews of AI toys for kids.";
+export const META_DESCRIPTION = "Independent, research-based reviews, comparisons and buying guides for AI toys and kids’ tech.";
+export const DISCLOSURE = "Some links are affiliate links. If you buy through them we may earn a commission, at no cost to you.";
+export const SCORE_NOTE =
+  "How we score: the research score is out of 10 and sums up published information only: the maker’s specifications and privacy policy, safety certifications, regulator and consumer-group reports, and verified owner reviews. We do not test toys ourselves.";

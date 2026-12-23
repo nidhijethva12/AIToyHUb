@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { FeedItem, PostCard } from "@/components/cards";
+import { PostCard } from "@/components/cards";
 import { CtaBand } from "@/components/chrome";
 import { PageHead } from "@/components/PageHead";
 import { JsonLd } from "@/components/ui";
@@ -30,23 +30,15 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
   const { slug } = await params;
   const c = await getCategory(slug);
   if (!c) notFound();
-  const [first, second, ...rest] = c.posts;
   return (
     <>
-      <PageHead crumbs={[["Home", "/"], [c.title]]} kicker={`${c.posts.length} articles`} title={c.title} description={c.description} />
+      <PageHead crumbs={[["Home", "/"], [c.title]]} title={c.title} description={c.description} />
       <div className="wrap page">
         {c.posts.length === 0 && <p className="empty-note">No articles in this category yet.</p>}
-        {first && (
-          <div className="g3" style={{ marginBottom: 40 }}>
-            {[first, second].filter(Boolean).map((p) => (
-              <PostCard key={p!._id} p={p!} />
-            ))}
-          </div>
-        )}
-        {rest.length > 0 && (
-          <div className="feed" style={{ maxWidth: 900 }}>
-            {rest.map((p) => (
-              <FeedItem key={p._id} p={p} />
+        {c.posts.length > 0 && (
+          <div className="grid">
+            {c.posts.map((p) => (
+              <PostCard key={p._id} p={p} />
             ))}
           </div>
         )}

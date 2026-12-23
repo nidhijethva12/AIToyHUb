@@ -4,7 +4,7 @@ import { PostCard, ReviewCard } from "@/components/cards";
 import { CtaBand } from "@/components/chrome";
 import { PageHead } from "@/components/PageHead";
 import { JsonLd } from "@/components/ui";
-import { AGE_GROUPS, overallScore } from "@/lib/constants";
+import { AGE_GROUPS } from "@/lib/constants";
 import { breadcrumbLd, pageMeta } from "@/lib/seo";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { AGE_QUERY } from "@/sanity/lib/queries";
@@ -31,14 +31,14 @@ export default async function AgePage({ params }: PageProps<"/ages/[slug]">) {
   const a = ageOf(slug);
   if (!a) notFound();
   const d = await sanityFetch<{ reviews: Review[]; posts: Post[] }>(AGE_QUERY, { age: a.value });
-  const reviews = [...d.reviews].sort((x, y) => overallScore(y.scores) - overallScore(x.scores));
+  const reviews = d.reviews;
   return (
     <>
       <PageHead crumbs={[["Home", "/"], ["By age", "/ages"], [a.title]]} kicker={`Ages ${a.range}`} title={`Best AI toys for ${a.title.toLowerCase()}`} description={a.note} />
       <div className="wrap page">
-        <h2 className="sub">Reviewed for this age ({reviews.length})</h2>
+        <h2 className="sec-title">AI toys for this age</h2>
         {reviews.length ? (
-          <div className="g4n">
+          <div className="grid">
             {reviews.map((r) => (
               <ReviewCard key={r._id} r={r} />
             ))}
@@ -48,10 +48,10 @@ export default async function AgePage({ params }: PageProps<"/ages/[slug]">) {
         )}
         {d.posts.length > 0 && (
           <>
-            <h2 className="sub" style={{ marginTop: 56 }}>
+            <h2 className="sec-title" style={{ marginTop: 56 }}>
               Guides and safety advice
             </h2>
-            <div className="g3">
+            <div className="grid">
               {d.posts.map((p) => (
                 <PostCard key={p._id} p={p} />
               ))}

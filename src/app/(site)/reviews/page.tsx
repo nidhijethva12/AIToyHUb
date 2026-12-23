@@ -9,7 +9,7 @@ import type { ReviewCard } from "@/sanity/types";
 
 export const metadata = pageMeta({
   title: "AI toy reviews",
-  description: "Hands-on reviews of every AI toy we test, scored on safety, privacy, learning, age fit and value.",
+  description: "Research-based reviews of AI toys, built from specs, privacy policies and owner feedback.",
   path: "/reviews",
 });
 
@@ -17,7 +17,7 @@ export default async function ReviewsPage() {
   const reviews = await sanityFetch<ReviewCard[]>(REVIEWS_QUERY);
   return (
     <>
-      <PageHead crumbs={[["Home", "/"], ["Reviews"]]} kicker={`${reviews.length} toys tested`} title="AI toy reviews" description="Hands-on reviews of every AI toy we test, scored on the same five pillars." />
+      <PageHead crumbs={[["Home", "/"], ["Reviews"]]} title="AI toy reviews" description="Research-based reviews of AI toys, built from specs, privacy policies and owner feedback." />
       <div className="wrap page">
         {reviews.length ? <ReviewsBrowser reviews={reviews} /> : <p className="empty-note">No reviews published yet.</p>}
       </div>

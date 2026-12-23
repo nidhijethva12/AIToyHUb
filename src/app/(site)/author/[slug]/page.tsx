@@ -62,8 +62,8 @@ export default async function AuthorPage({ params }: PageProps<"/author/[slug]">
       <div className="wrap page">
         {a.reviews.length > 0 && (
           <>
-            <h2 className="sub">Reviews by {a.name.split(" ")[0]} ({a.reviews.length})</h2>
-            <div className="g4n">
+            <h2 className="sec-title">Reviews by {a.name.split(" ")[0]}</h2>
+            <div className="grid">
               {a.reviews.map((r) => (
                 <ReviewCard key={r._id} r={r} />
               ))}
@@ -72,10 +72,10 @@ export default async function AuthorPage({ params }: PageProps<"/author/[slug]">
         )}
         {a.posts.length > 0 && (
           <>
-            <h2 className="sub" style={{ marginTop: a.reviews.length ? 56 : 0 }}>
+            <h2 className="sec-title" style={{ marginTop: a.reviews.length ? 56 : 0 }}>
               Articles by {a.name.split(" ")[0]} ({a.posts.length})
             </h2>
-            <div className="g3">
+            <div className="grid">
               {a.posts.map((p) => (
                 <PostCard key={p._id} p={p} />
               ))}

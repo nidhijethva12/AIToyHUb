@@ -8,11 +8,17 @@ export type SanityImage = {
   asset?: { _id: string; url: string; metadata?: { lqip?: string; dimensions?: { width: number; height: number } } };
   alt?: string;
   caption?: string;
+  credit?: string;
+  creditUrl?: string;
+  placement?: "full" | "side" | "wide";
   hotspot?: { x: number; y: number; height: number; width: number } | null;
   crop?: { top: number; bottom: number; left: number; right: number } | null;
 } | null;
 
 export type Seo = { title?: string; description?: string; canonical?: string; noIndex?: boolean; ogImage?: SanityImage } | null;
+export type Source = { _key: string; title: string; url?: string; publisher?: string };
+export type ImageCredit = { _key: string; label: string; creditText: string; url?: string };
+export type Sourced = { sources?: Source[]; imageCredits?: ImageCredit[] };
 export type Faq = { _key: string; question: string; answer: string };
 export type AuthorRef = { name: string; slug: string; role?: string; bio?: string; image?: SanityImage; links?: { x?: string; linkedin?: string; website?: string } } | null;
 
@@ -54,7 +60,8 @@ export type ReviewCard = {
   buyUrl?: string;
 };
 
-export type PostDetail = PostCard & {
+export type PostDetail = PostCard & Sourced & {
+  quickAnswer?: string;
   takeaways?: string[];
   faqs?: Faq[];
   seo?: Seo;
@@ -63,9 +70,8 @@ export type PostDetail = PostCard & {
   related?: PostCard[];
 };
 
-export type ReviewDetail = ReviewCard & {
+export type ReviewDetail = ReviewCard & Sourced & {
   skipIf?: string;
-  weeksTested?: number;
   pros?: string[];
   cons?: string[];
   specs?: { _key: string; label: string; value: string }[];
@@ -82,17 +88,15 @@ export type ReviewDetail = ReviewCard & {
 };
 
 export type BestCard = { _id: string; title: string; slug: string; description?: string; publishedAt?: string; mainImage?: SanityImage; picks: ReviewCard[] };
-export type BestDetail = BestCard & { _updatedAt: string; seo?: Seo };
+export type BestDetail = BestCard & Sourced & { _updatedAt: string; seo?: Seo };
 
 export type VsCard = { _id: string; slug: string; verdict?: string; publishedAt?: string; a: ReviewCard & { specs?: { label: string; value: string }[] }; b: ReviewCard & { specs?: { label: string; value: string }[] } };
-export type VsDetail = VsCard & { _updatedAt: string; seo?: Seo };
+export type VsDetail = VsCard & Sourced & { chooseA?: string; chooseB?: string; _updatedAt: string; seo?: Seo };
 
 export type Settings = {
   siteName?: string;
   tagline?: string;
   description?: string;
-  announcement?: string;
-  announcementLink?: string;
   disclosure?: string;
   social?: { x?: string; instagram?: string; youtube?: string; facebook?: string };
   defaultOgImage?: SanityImage;
@@ -100,5 +104,5 @@ export type Settings = {
 
 export type SearchIndex = {
   posts: { title: string; slug: string; label?: string; category?: string; mainImage?: SanityImage }[];
-  reviews: { title: string; slug: string; toyType?: string; ageRange?: string; price?: number; scores?: Scores; mainImage?: SanityImage }[];
+  reviews: { title: string; slug: string; toyType?: string; ageRange?: string; price?: number; mainImage?: SanityImage }[];
 };

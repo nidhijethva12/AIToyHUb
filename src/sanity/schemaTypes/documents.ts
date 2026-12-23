@@ -24,6 +24,26 @@ const publishedAt = defineField({
 
 const seoField = defineField({ name: "seo", title: "SEO", type: "seo", group: "seo" });
 
+const sourcesFields = [
+  defineField({
+    name: "sources",
+    title: "Sources",
+    type: "array",
+    group: "sources",
+    description: "Where the facts in this article come from. Listed at the end of the page.",
+    of: [defineArrayMember({ type: "source" })],
+  }),
+  defineField({
+    name: "imageCredits",
+    title: "Image credits",
+    type: "array",
+    group: "sources",
+    description: "Listed at the end of the page, under Sources.",
+    of: [defineArrayMember({ type: "imageCredit" })],
+  }),
+];
+const sourcesGroup = { name: "sources", title: "Sources" };
+
 const faqsField = defineField({
   name: "faqs",
   title: "Frequently asked questions",
@@ -42,6 +62,7 @@ export const post = defineType({
     { name: "seo", title: "SEO" },
     { name: "publishing", title: "Publishing" },
     { name: "faq", title: "FAQ" },
+    sourcesGroup,
   ],
   fields: [
     defineField({ name: "title", type: "string", group: "content", validation: (r) => r.required().max(110) }),
@@ -79,6 +100,14 @@ export const post = defineType({
       validation: (r) => r.required().max(220),
     }),
     defineField({
+      name: "quickAnswer",
+      title: "Quick answer",
+      type: "text",
+      rows: 3,
+      group: "content",
+      description: "Two or three sentences that answer the headline. Shown in a box at the top of the article.",
+    }),
+    defineField({
       name: "takeaways",
       title: "Key takeaways",
       type: "array",
@@ -91,6 +120,7 @@ export const post = defineType({
     publishedAt,
     seoField,
     faqsField,
+    ...sourcesFields,
   ],
   orderings: [{ title: "Publish date, newest first", name: "publishedDesc", by: [{ field: "publishedAt", direction: "desc" }] }],
   preview: {
@@ -113,11 +143,12 @@ export const review = defineType({
   type: "document",
   groups: [
     { name: "content", title: "Content", default: true },
-    { name: "scores", title: "Scores and details" },
+    { name: "scores", title: "Research score and details" },
     { name: "text", title: "Review text" },
     { name: "seo", title: "SEO" },
     { name: "publishing", title: "Publishing" },
     { name: "faq", title: "FAQ" },
+    sourcesGroup,
   ],
   fields: [
     defineField({ name: "title", title: "Toy name", type: "string", group: "content", validation: (r) => r.required() }),
@@ -131,25 +162,24 @@ export const review = defineType({
     defineField({ name: "buyUrl", title: "Retailer link", type: "url", group: "content", description: "Where the Check price button goes. Affiliate links are labelled on the page automatically." }),
     defineField({ name: "mainImage", title: "Main image", type: "mainImage", group: "content", validation: (r) => r.required() }),
     defineField({ name: "gallery", type: "array", group: "content", of: [defineArrayMember({ type: "mainImage" })], options: { layout: "grid" } }),
-    defineField({ name: "verdict", type: "text", rows: 3, group: "content", description: "One or two sentences. Shown at the top of the review and on cards.", validation: (r) => r.required().max(240) }),
+    defineField({ name: "verdict", type: "text", rows: 3, group: "content", title: "Verdict (quick answer)", description: "One or two sentences. Shown in the Quick answer box and on cards. Research-based: never say we tested or used the toy.", validation: (r) => r.required().max(240) }),
     defineField({ name: "bestFor", title: "Best for", type: "text", rows: 2, group: "content" }),
     defineField({ name: "skipIf", title: "Skip it if", type: "text", rows: 2, group: "content" }),
     defineField({
       name: "scores",
-      title: "Pillar scores",
+      title: "Research score",
       type: "object",
       group: "scores",
-      description: "Each out of 10. The overall score is calculated from these with the site’s weights.",
+      description: "Each out of 10, based on published information (specs, privacy policy, certifications, owner reviews). Shown only inside the review.",
       fields: PILLARS.map((p) =>
-        defineField({ name: p.key, title: `${p.name} (${p.weight}%)`, type: "number", validation: (r) => r.required().min(0).max(10).precision(1) }),
+        defineField({ name: p.key, title: p.label, type: "number", validation: (r) => r.required().min(0).max(10).precision(1) }),
       ),
       validation: (r) => r.required(),
     }),
-    defineField({ name: "weeksTested", title: "Weeks tested", type: "number", group: "scores", validation: (r) => r.min(1).integer() }),
-    defineField({ name: "pros", type: "array", group: "scores", of: [defineArrayMember({ type: "string" })] }),
-    defineField({ name: "cons", type: "array", group: "scores", of: [defineArrayMember({ type: "string" })] }),
+    defineField({ name: "pros", title: "What owners like", type: "array", group: "scores", of: [defineArrayMember({ type: "string" })] }),
+    defineField({ name: "cons", title: "What owners complain about", type: "array", group: "scores", of: [defineArrayMember({ type: "string" })] }),
     defineField({ name: "specs", title: "Specifications", type: "array", group: "scores", of: [defineArrayMember({ type: "spec" })] }),
-    defineField({ name: "usingAtHome", title: "Using it at home", type: "text", rows: 6, group: "text" }),
+    defineField({ name: "usingAtHome", title: "What it does", type: "text", rows: 6, group: "text", description: "What the toy does and how it is meant to be used. Do not describe our own use: we do not test toys." }),
     defineField({ name: "safetyPrivacy", title: "Safety and privacy", type: "text", rows: 6, group: "text" }),
     defineField({ name: "learningValue", title: "Learning value", type: "text", rows: 6, group: "text" }),
     defineField({ name: "body", title: "Extra sections (optional)", type: "blockContent", group: "text" }),
@@ -157,6 +187,7 @@ export const review = defineType({
     publishedAt,
     seoField,
     faqsField,
+    ...sourcesFields,
   ],
   preview: {
     select: { title: "title", type: "toyType", price: "price", media: "mainImage", scores: "scores" },
@@ -211,6 +242,7 @@ export const bestList = defineType({
     { name: "content", title: "Content", default: true },
     { name: "seo", title: "SEO" },
     { name: "publishing", title: "Publishing" },
+    sourcesGroup,
   ],
   fields: [
     defineField({ name: "title", type: "string", group: "content", validation: (r) => r.required() }),
@@ -228,6 +260,7 @@ export const bestList = defineType({
     }),
     publishedAt,
     seoField,
+    ...sourcesFields,
   ],
   preview: { select: { title: "title", count: "picks.length", media: "mainImage" }, prepare: ({ title, media }) => ({ title, media }) },
 });
@@ -240,6 +273,7 @@ export const comparison = defineType({
     { name: "content", title: "Content", default: true },
     { name: "seo", title: "SEO" },
     { name: "publishing", title: "Publishing" },
+    sourcesGroup,
   ],
   fields: [
     defineField({ name: "reviewA", title: "First toy", type: "reference", to: [{ type: "review" }], group: "content", validation: (r) => r.required() }),
@@ -263,9 +297,12 @@ export const comparison = defineType({
       description: "For example “leapgenius-pro-vs-miko-3”.",
       validation: (r) => r.required(),
     }),
-    defineField({ name: "verdict", type: "text", rows: 3, group: "content", description: "Which toy wins, and who should choose the other one.", validation: (r) => r.required() }),
+    defineField({ name: "verdict", title: "Quick answer", type: "text", rows: 3, group: "content", description: "Two or three sentences on how the two toys differ. Shown at the top.", validation: (r) => r.required() }),
+    defineField({ name: "chooseA", title: "Choose the first toy if…", type: "text", rows: 3, group: "content", description: "Who the first toy suits. Leave empty to use its review’s “Best for”." }),
+    defineField({ name: "chooseB", title: "Choose the second toy if…", type: "text", rows: 3, group: "content", description: "Who the second toy suits. Leave empty to use its review’s “Best for”." }),
     publishedAt,
     seoField,
+    ...sourcesFields,
   ],
   preview: {
     select: { a: "reviewA.title", b: "reviewB.title", media: "reviewA.mainImage" },
@@ -281,8 +318,6 @@ export const siteSettings = defineType({
     defineField({ name: "siteName", type: "string", initialValue: "AIToyHub", validation: (r) => r.required() }),
     defineField({ name: "tagline", type: "string" }),
     defineField({ name: "description", title: "Default meta description", type: "text", rows: 3, description: "Used on the home page and any page without its own description." }),
-    defineField({ name: "announcement", title: "Top bar message", type: "string", description: "Short message in the red bar above the header." }),
-    defineField({ name: "announcementLink", title: "Top bar link", type: "string", description: "A page address such as /blog/ai-toy-safety-report-2026." }),
     defineField({ name: "disclosure", title: "Affiliate disclosure", type: "text", rows: 3, description: "Shown on reviews and best-picks lists." }),
     defineField({ name: "defaultOgImage", title: "Default social share image", type: "image", description: "1200 × 630. Used when a page has no image of its own." }),
     defineField({

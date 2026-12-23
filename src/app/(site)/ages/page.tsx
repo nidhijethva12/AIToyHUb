@@ -15,7 +15,7 @@ export const metadata = pageMeta({
 export default function AgesPage() {
   return (
     <>
-      <PageHead crumbs={[["Home", "/"], ["By age"]]} kicker="Shop by age" title="Find the right AI toy by age" description="Every toy is matched to an age group, so you can start with what fits your child." />
+      <PageHead crumbs={[["Home", "/"], ["By age"]]} title="Find the right AI toy by age" description="Every toy is matched to an age group, so you can start with what fits your child." />
       <div className="wrap page">
         <div className="g4">
           {AGE_GROUPS.map((a) => (

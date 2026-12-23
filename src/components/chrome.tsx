@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 
-import { AGE_GROUPS } from "@/lib/constants";
+import { AGE_GROUPS, BRAND_LINE, DISCLOSURE } from "@/lib/constants";
 import type { AuthorRef, Settings } from "@/sanity/types";
 
 import { Logo } from "./client/Header";
@@ -12,13 +12,23 @@ import { Avatar } from "./ui";
 export function Footer({ settings }: { settings: Settings }) {
   const s = settings?.social ?? {};
   const socials = [["X", s.x], ["Instagram", s.instagram], ["YouTube", s.youtube], ["Facebook", s.facebook]].filter(([, u]) => u) as [string, string][];
+  const col = (title: string, links: [string, string][]) => (
+    <div className="fcol">
+      <h3>{title}</h3>
+      <ul>
+        {links.map(([href, label]) => (
+          <li key={href}>{href.endsWith(".xml") ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</li>
+        ))}
+      </ul>
+    </div>
+  );
   return (
     <footer className="ftr">
       <div className="wrap">
-        <div className="cols">
-          <div>
+        <div className="fcols">
+          <div className="fbrand">
             <Logo />
-            <p>{settings?.description || "Independent reviews of AI toys, scored on safety, privacy, learning, age fit and value."}</p>
+            <p>{BRAND_LINE}</p>
             {socials.length > 0 && (
               <p className="social">
                 {socials.map(([n, u]) => (
@@ -29,57 +39,33 @@ export function Footer({ settings }: { settings: Settings }) {
               </p>
             )}
           </div>
-          <div>
-            <strong>Explore</strong>
-            <Link href="/reviews">Reviews</Link>
-            <Link href="/best">Best picks</Link>
-            <Link href="/compare">Compare toys</Link>
-            <Link href="/blog">All articles</Link>
-          </div>
-          <div>
-            <strong>Topics</strong>
-            <Link href="/category/safety">Safety Hub</Link>
-            <Link href="/category/guides">Buying guides</Link>
-            <Link href="/category/news">News</Link>
-          </div>
-          <div>
-            <strong>By age</strong>
-            {AGE_GROUPS.map((a) => (
-              <Link key={a.value} href={`/ages/${a.value}`}>
-                {a.title} ({a.range})
-              </Link>
-            ))}
-          </div>
-          <div>
-            <strong>Company</strong>
-            <Link href="/about">How we test</Link>
-            <Link href="/about#team">Our team</Link>
-            <Link href="/about#affiliate">Affiliate policy</Link>
-            <a href="/rss.xml">RSS feed</a>
-          </div>
+          {col("Explore", [["/reviews", "Reviews"], ["/best", "Best picks"], ["/compare", "Compare toys"], ["/blog", "All articles"]])}
+          {col("Topics", [["/category/safety", "Safety Hub"], ["/category/guides", "Buying guides"], ["/category/news", "News"]])}
+          {col("By age", AGE_GROUPS.map((g) => [`/ages/${g.value}`, `${g.title} (${g.range})`] as [string, string]))}
+          {col("Company", [["/about", "About us"], ["/about#team", "Our team"], ["/about#affiliate", "Affiliate policy"], ["/rss.xml", "RSS feed"]])}
         </div>
         <div className="fine">
-          <p>{settings?.disclosure || "Some links are affiliate links: if you buy through them we may earn a commission, at no cost to you. It never affects a score."}</p>
-          <span>© <Year /> {settings?.siteName || "AIToyHub"}</span>
+          <p>{DISCLOSURE}</p>
+          <span>
+            © <Year /> {settings?.siteName || "AIToyHub"}
+          </span>
         </div>
       </div>
     </footer>
   );
 }
 
+// The one newsletter block on a page.
 export function CtaBand() {
   return (
-    <section className="wrap" style={{ marginTop: "clamp(56px,8vw,96px)" }}>
-      <div className="cta-band">
+    <section className="wrap nl-block">
+      <div className="nl-inner">
         <div>
-          <span className="kicker" style={{ color: "var(--on-deep)" }}>
-            The weekly brief
-          </span>
-          <h2 style={{ marginTop: 12 }}>New reviews and safety alerts, every Friday.</h2>
-          <p>One short email with what we tested this week and any recall or privacy issue you should know about.</p>
+          <h2>New reviews and safety alerts, every Friday.</h2>
+          <p>One short email with the week’s new articles and any recall or privacy issue you should know about.</p>
         </div>
-        <div style={{ flex: "1 1 340px", maxWidth: 460, display: "flex", flexDirection: "column", gap: 8 }}>
-          <NewsletterForm id="nl-band" dark />
+        <div className="nl-form">
+          <NewsletterForm id="nl-band" />
           <small>Free. Unsubscribe in one click. We never share your address.</small>
         </div>
       </div>

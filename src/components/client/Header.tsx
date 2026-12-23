@@ -6,8 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 
-import { overallScore } from "@/lib/constants";
-import type { SearchIndex, Settings } from "@/sanity/types";
+import type { SearchIndex } from "@/sanity/types";
 
 import { Img } from "../Img";
 
@@ -57,7 +56,7 @@ export function Logo() {
   );
 }
 
-export function Header({ settings, search }: { settings: Settings; search: SearchIndex }) {
+export function Header({ search }: { search: SearchIndex }) {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
   const [q, setQ] = useState("");
@@ -109,14 +108,6 @@ export function Header({ settings, search }: { settings: Settings; search: Searc
       <a className="skip" href="#main">
         Skip to content
       </a>
-      {settings?.announcement && (
-        <div className="top">
-          <div className="wrap">
-            <span>{settings.announcement}</span>
-            {settings.announcementLink && <Link href={settings.announcementLink}>Read more</Link>}
-          </div>
-        </div>
-      )}
       <header className="hdr">
         <div className="wrap">
           <Logo />
@@ -130,12 +121,9 @@ export function Header({ settings, search }: { settings: Settings; search: Searc
           <div className="acts">
             <button className="sbtn" type="button" onClick={openSearch} aria-label="Search">
               {SEARCH}
-              <span>Search reviews</span>
+              <span>Search</span>
               <kbd>/</kbd>
             </button>
-            <Link className="btn sm hide-s" href="/best">
-              Top picks
-            </Link>
             <button className="ibtn" type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label={menu ? "Close menu" : "Open menu"}>
               {svg(<path d="M4 7h16M4 12h16M4 17h16" />, 20)}
             </button>
@@ -165,8 +153,7 @@ export function Header({ settings, search }: { settings: Settings; search: Searc
                   <span>
                     <strong>{r.title}</strong>
                     <small>
-                      {overallScore(r.scores).toFixed(1)} / 10{r.ageRange ? ` · ${r.ageRange}` : ""}
-                      {r.price != null ? ` · $${r.price}` : ""}
+                      {[r.ageRange, r.price != null ? `$${r.price}` : ""].filter(Boolean).join(" · ")}
                     </small>
                   </span>
                 </Link>

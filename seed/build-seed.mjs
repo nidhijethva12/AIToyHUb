@@ -15,16 +15,27 @@ const D = sandbox.DATA;
 
 let n = 0;
 const key = () => `k${(n++).toString(36)}`;
-const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
-const date = (s) => {
-  const [, m, d, y] = s.match(/(\w{3}) (\d+), (\d{4})/);
-  return new Date(Date.UTC(+y, MON[m], +d, 9, 0)).toISOString();
-};
 const image = (name, alt) => ({
   _type: "mainImage",
   _sanityAsset: `image@${pathToFileURL(join(here, "images", `${name}.jpg`)).href}`,
   alt,
+  credit: "Unsplash (sample photo)",
+  creditUrl: "https://unsplash.com",
 });
+
+// Publish dates relative to the import day, so sample dates are recent and consistent.
+const daysAgo = (n) => {
+  const d = new Date(Date.now() - n * 864e5);
+  d.setUTCHours(9, 0, 0, 0);
+  return d.toISOString();
+};
+
+// Real background sources on children’s privacy and toy safety (sample content).
+const SOURCES = [
+  { _type: "source", _key: "s1", title: "Children’s Online Privacy Protection Rule (COPPA)", url: "https://www.ftc.gov/legal-library/browse/rules/childrens-online-privacy-protection-rule-coppa", publisher: "US Federal Trade Commission" },
+  { _type: "source", _key: "s2", title: "Toy safety business guidance", url: "https://www.cpsc.gov/Business--Manufacturing/Business-Education/Toy-Safety", publisher: "US Consumer Product Safety Commission" },
+];
+const CREDITS = [{ _type: "imageCredit", _key: "c1", label: "Main image", creditText: "Unsplash (sample photo)", url: "https://unsplash.com" }];
 const block = (style, text) => ({ _type: "block", _key: key(), style, markDefs: [], children: [{ _type: "span", _key: key(), text, marks: [] }] });
 const ref = (id) => ({ _type: "reference", _ref: id, _key: key() });
 const slug = (s) => ({ _type: "slug", current: s });
@@ -37,10 +48,8 @@ docs.push({
   _type: "siteSettings",
   siteName: "AIToyHub",
   tagline: "AI toy reviews and news for parents",
-  description: "Independent, hands-on reviews of AI toys for kids, scored on safety, privacy, learning, age fit and value.",
-  announcement: "Every toy bought at retail and tested at home for weeks.",
-  announcementLink: "/blog/ai-toy-safety-report-2026",
-  disclosure: "Some links are affiliate links: if you buy through them we may earn a commission, at no cost to you. It never affects a score.",
+  description: "Independent, research-based reviews of AI toys for kids.",
+  disclosure: "Some links are affiliate links. If you buy through them we may earn a commission, at no cost to you.",
 });
 
 for (const [k, a] of Object.entries(D.authors)) {
@@ -71,7 +80,9 @@ D.posts.forEach((p, i) => {
     takeaways: p.take,
     body,
     featured: i === 0,
-    publishedAt: date(p.date),
+    publishedAt: daysAgo(i * 2 + 1),
+    sources: p.cat === "news" ? [] : SOURCES,
+    imageCredits: CREDITS,
     faqs: p.cat === "safety" ? D.faqs.slice(1, 3).map(([q, a]) => ({ _type: "faqItem", _key: key(), question: q, answer: a })) : [],
   });
 });
@@ -93,7 +104,6 @@ D.products.forEach((r, i) => {
     bestFor: r.best,
     skipIf: r.skip,
     scores: { safety: r.p[0], privacy: r.p[1], education: r.p[2], ageFit: r.p[3], value: r.p[4] },
-    weeksTested: r.weeks,
     pros: r.pros,
     cons: r.cons,
     specs: Object.entries(r.specs).map(([label, value]) => ({ _type: "spec", _key: key(), label, value })),
@@ -101,7 +111,9 @@ D.products.forEach((r, i) => {
     safetyPrivacy: r.safe,
     learningValue: r.learn,
     featured: i === 0,
-    publishedAt: new Date(Date.UTC(2026, 2, 20 - i, 9)).toISOString(),
+    publishedAt: daysAgo(i * 3 + 2),
+    sources: SOURCES,
+    imageCredits: CREDITS,
     faqs: D.faqs.slice(1, 3).map(([q, a]) => ({ _type: "faqItem", _key: key(), question: q, answer: a })),
   });
 });
@@ -115,7 +127,8 @@ for (const b of D.bests) {
     description: b.desc,
     mainImage: image(b.img, b.title),
     picks: b.picks.map((id) => ref(`review-${id}`)),
-    publishedAt: new Date(Date.UTC(2026, 2, 12, 9)).toISOString(),
+    publishedAt: daysAgo(12),
+    imageCredits: CREDITS,
   });
 }
 
@@ -127,7 +140,7 @@ for (const v of D.versus) {
     reviewB: { _type: "reference", _ref: `review-${v.b}` },
     slug: slug(v.id),
     verdict: v.note,
-    publishedAt: new Date(Date.UTC(2026, 2, 14, 9)).toISOString(),
+    publishedAt: daysAgo(9),
   });
 }
 

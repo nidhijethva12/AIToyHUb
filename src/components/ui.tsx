@@ -1,9 +1,6 @@
 // Small presentational pieces used across the site.
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
-
-
-import { scoreLabel } from "@/lib/constants";
+import type { ReactNode } from "react";
 
 import { Img } from "./Img";
 import type { SanityImage } from "@/sanity/types";
@@ -41,30 +38,6 @@ export function Icon({ name, size = 18 }: { name: string; size?: number }) {
 
 export { Img } from "./Img";
 
-export function ScoreRing({ score, size }: { score: number; size?: "lg" | "xl" }) {
-  const tone = score >= 9 ? "a" : score >= 8 ? "" : "c";
-  return (
-    <span className={`ring ${tone} ${size ?? ""}`} style={{ "--v": score * 10 } as CSSProperties} role="img" aria-label={`Score ${score.toFixed(1)} out of 10`}>
-      {score.toFixed(1)}
-      {size === "xl" && <small>out of 10</small>}
-    </span>
-  );
-}
-
-export function Stars({ score }: { score: number }) {
-  const n = Math.round(score / 2);
-  return (
-    <span className="stars" aria-hidden="true">
-      {"★".repeat(n)}
-      {"☆".repeat(5 - n)}
-    </span>
-  );
-}
-
-export function RatingWord({ score }: { score: number }) {
-  return <>{scoreLabel(score)}</>;
-}
-
 export function Crumbs({ items }: { items: [string, string?][] }) {
   return (
     <nav className="crumbs" aria-label="Breadcrumb">
@@ -89,14 +62,15 @@ export function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-export function FaqList({ items, openFirst = true }: { items: { question: string; answer: string }[]; openFirst?: boolean }) {
+// FAQ: plain question headings with the answer always visible (no accordion).
+export function FaqList({ items }: { items: { question: string; answer: string }[] }) {
   return (
     <div className="faq">
       {items.map((f, i) => (
-        <details key={i} open={openFirst && i === 0}>
-          <summary>{f.question}</summary>
+        <div key={i} className="faq-item">
+          <h3>{f.question}</h3>
           <p>{f.answer}</p>
-        </details>
+        </div>
       ))}
     </div>
   );
