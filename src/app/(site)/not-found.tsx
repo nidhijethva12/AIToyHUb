@@ -5,7 +5,7 @@ export default function NotFound() {
     <div className="wrap notfound">
       <span className="kicker">Error 404</span>
       <h1>We couldn’t find that page</h1>
-      <p style={{ color: "var(--muted)", maxWidth: "52ch" }}>It may have moved, or the address may be mistyped. Try the latest reviews or articles instead.</p>
+      <p style={{ color: "var(--muted)", maxWidth: "none" }}>It may have moved, or the address may be mistyped. Try the latest reviews or articles instead.</p>
       <div className="cta">
         <Link className="btn" href="/reviews">
           Browse reviews
