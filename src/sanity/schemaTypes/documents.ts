@@ -19,7 +19,8 @@ const publishedAt = defineField({
   title: "Publish date",
   type: "datetime",
   group: "publishing",
-  description: "Set a future date to schedule: the page stays hidden on the site until then. Leave empty to use the moment you publish.",
+  description: "Filled in with today’s date when you create it. Change it to the day the page goes live, or set a future date to schedule: the page stays hidden on the site until then.",
+  initialValue: () => new Date().toISOString(),
 });
 
 const seoField = defineField({ name: "seo", title: "SEO", type: "seo", group: "seo" });
@@ -294,7 +295,22 @@ export const comparison = defineType({
       title: "Slug",
       type: "slug",
       group: "content",
-      description: "For example “leapgenius-pro-vs-miko-3”.",
+      description: "The page address. Click Generate to create it from the two toy names, for example “leapgenius-pro-vs-miko-3”.",
+      options: {
+        maxLength: 90,
+        // Builds “first toy vs second toy” from the two chosen reviews; Sanity turns it into a slug.
+        source: async (doc, { getClient }) => {
+          const d = doc as { reviewA?: { _ref?: string }; reviewB?: { _ref?: string } };
+          const ids = [d.reviewA?._ref, d.reviewB?._ref].filter((id): id is string => Boolean(id));
+          if (ids.length < 2) return "";
+          const titles = await getClient({ apiVersion: "2026-12-01" }).fetch<{ _id: string; title: string }[]>(
+            `*[_id in $ids || _id in $drafts]{"_id": string::split(_id, "drafts.")[-1], title}`,
+            { ids, drafts: ids.map((id) => `drafts.${id}`) },
+          );
+          const name = (id: string) => (titles.find((x) => x._id === id)?.title || "").replace(/\s+review$/i, "");
+          return `${name(ids[0])} vs ${name(ids[1])}`;
+        },
+      },
       validation: (r) => r.required(),
     }),
     defineField({ name: "verdict", title: "Quick answer", type: "text", rows: 3, group: "content", description: "Two or three sentences on how the two toys differ. Shown at the top.", validation: (r) => r.required() }),

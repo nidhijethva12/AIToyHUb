@@ -23,3 +23,7 @@ export const dataset = required(
 // Sanity's API is versioned by date. Pinning a date keeps query behaviour
 // stable; bump it deliberately when you want newer API features.
 export const apiVersion = "2026-12-01";
+
+// Read-only (Viewer) token, used only on the server to show drafts in preview.
+// Never expose it to the browser: it has no NEXT_PUBLIC_ prefix on purpose.
+export const readToken = process.env.SANITY_API_READ_TOKEN || undefined;

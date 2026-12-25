@@ -5,9 +5,11 @@
 import { visionTool } from "@sanity/vision";
 import { createElement } from "react";
 import { defineConfig } from "sanity";
+import { presentationTool } from "sanity/presentation";
 import { structureTool } from "sanity/structure";
 
 import { apiVersion, dataset, projectId } from "./src/sanity/env";
+import { resolve } from "./src/sanity/presentation";
 import { schemaTypes, singletonTypes } from "./src/sanity/schemaTypes";
 import { structure } from "./src/sanity/structure";
 import { LogoMark } from "./src/components/client/Header";
@@ -32,6 +34,12 @@ export default defineConfig({
   },
   plugins: [
     structureTool({ structure }),
+    // The Preview tab: shows the real site with unpublished drafts, next to the editor.
+    presentationTool({
+      title: "Preview",
+      resolve,
+      previewUrl: { previewMode: { enable: "/api/draft-mode/enable", disable: "/api/draft-mode/disable" } },
+    }),
     // A GROQ query playground, handy while learning GROQ. Admins only see it.
     visionTool({ defaultApiVersion: apiVersion }),
   ],

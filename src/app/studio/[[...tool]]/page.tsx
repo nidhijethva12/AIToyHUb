@@ -8,7 +8,12 @@ import { NextStudio } from "next-sanity/studio";
 
 import config from "../../../../sanity.config";
 
-export { metadata, viewport } from "next-sanity/studio";
+import { metadata as studioMetadata } from "next-sanity/studio";
+
+export { viewport } from "next-sanity/studio";
+
+// Name the browser tab after the admin panel, not the public site.
+export const metadata = { ...studioMetadata, title: { absolute: "AIToyHub admin" } };
 
 // The admin panel is never prerendered: this marker makes the route render on
 // request, which Next.js needs for the catch-all /studio/... addresses.

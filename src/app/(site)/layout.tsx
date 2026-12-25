@@ -2,6 +2,7 @@ import "./site.css";
 
 import { Footer } from "@/components/chrome";
 import { Header } from "@/components/client/Header";
+import { Preview } from "@/components/Preview";
 import { SiteEffects } from "@/components/client/widgets";
 import { JsonLd } from "@/components/ui";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
@@ -25,6 +26,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       </main>
       <Footer settings={settings} />
       <SiteEffects />
+      <Preview />
       <JsonLd
         data={{
           "@context": "https://schema.org",
